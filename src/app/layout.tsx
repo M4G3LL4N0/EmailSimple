@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
-import { cookies } from "next/headers";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 const inter = Inter({
@@ -21,15 +20,16 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = cookies();
-  const supabase = createClient();
-  
-  const { data: { session } } = await supabase.auth.getSession();
-  const { data: syncStatus } = await supabase
-    .from('sync_status')
-    .select('*')
-    .eq('account_id', session?.user.id)
-    .single();
+  const hasSupabaseConfig = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  );
+  const supabase = hasSupabaseConfig ? await createClient() : null;
+  const {
+    data: { session },
+  } = supabase
+    ? await supabase.auth.getSession()
+    : { data: { session: null } };
 
   return (
     <html lang="en" className={inter.variable}>
