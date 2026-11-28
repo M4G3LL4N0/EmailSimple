@@ -20,14 +20,16 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const supabase = await createClient();
-  
-  const { data: { session } } = await supabase.auth.getSession();
-  const { data: syncStatus } = await supabase
-    .from('sync_status')
-    .select('*')
-    .eq('account_id', session?.user.id)
-    .single();
+  const hasSupabaseConfig = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  );
+  const supabase = hasSupabaseConfig ? await createClient() : null;
+  const {
+    data: { session },
+  } = supabase
+    ? await supabase.auth.getSession()
+    : { data: { session: null } };
 
   return (
     <html lang="en" className={inter.variable}>
