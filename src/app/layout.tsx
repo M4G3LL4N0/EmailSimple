@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
-import { cookies } from "next/headers";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 const inter = Inter({
@@ -21,8 +20,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = cookies();
-  const supabase = createClient();
+  const supabase = await createClient();
   
   const { data: { session } } = await supabase.auth.getSession();
   const { data: syncStatus } = await supabase

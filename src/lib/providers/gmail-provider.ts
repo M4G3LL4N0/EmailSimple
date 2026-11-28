@@ -652,8 +652,7 @@ export class GmailProvider implements EmailProvider {
         pendingActions: result.filter(t => t.decisionContext.actionRequired).length
       };
       
-      return result;
-        .then(threads => threads.map(thread => ({
+      return result.map(thread => ({
           id: thread.id,
           providerThreadId: thread.id,
           subject: thread.subject,
@@ -669,7 +668,7 @@ export class GmailProvider implements EmailProvider {
             hasDeadline: thread.decisionContext.hasDeadlineKeywords,
             stakeholders: thread.participants.filter(p => !p.address.endsWith('@yourcompany.com'))
           }
-        })));
+        }));
         
     } catch (error) {
       console.error('Sync failed:', error);

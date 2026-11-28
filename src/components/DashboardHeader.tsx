@@ -16,6 +16,7 @@ export function DashboardHeader() {
             </span>
           </span>
         </Link>
+        </div>
 
         <nav className="flex items-center gap-7 text-[15px] text-muted">
           <Link href="/dashboard" className="hover:text-white transition-colors">Dashboard</Link>
